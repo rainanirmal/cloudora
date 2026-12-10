@@ -1,8 +1,10 @@
+
 "use client";
+
 import React, { useState, useEffect, useCallback } from "react";
 import { getCldImageUrl, getCldVideoUrl } from "next-cloudinary";
 import dayjs from "dayjs";
-import realtiveTime from "dayjs/plugin/relativeTime";
+import relativeTime from "dayjs/plugin/relativeTime";
 import { filesize } from "filesize";
 import { useUser } from "@clerk/nextjs";
 
@@ -17,7 +19,7 @@ interface Video {
   uploaderUsername?: string | null;
 }
 
-dayjs.extend(realtiveTime);
+dayjs.extend(relativeTime);
 
 type IconProps = { size?: number; className?: string };
 
@@ -39,6 +41,7 @@ const Download = ({ size = 24, className }: IconProps) => (
     <path d="M12 15V3" />
   </svg>
 );
+
 const Clock = ({ size = 24, className }: IconProps) => (
   <svg
     width={size}
@@ -56,6 +59,7 @@ const Clock = ({ size = 24, className }: IconProps) => (
     <path d="M12 6v6l4 2" />
   </svg>
 );
+
 const FileDown = ({ size = 24, className }: IconProps) => (
   <svg
     width={size}
@@ -75,6 +79,7 @@ const FileDown = ({ size = 24, className }: IconProps) => (
     <path d="m9 15 3 3 3-3" />
   </svg>
 );
+
 const FileUp = ({ size = 24, className }: IconProps) => (
   <svg
     width={size}
@@ -88,7 +93,7 @@ const FileUp = ({ size = 24, className }: IconProps) => (
     className={className}
     aria-hidden="true"
   >
-    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2V8z" />
     <path d="M14 2v6h6" />
     <path d="M12 18v-6" />
     <path d="m9 15 3-3 3 3" />
@@ -159,15 +164,15 @@ const VideoCard: React.FC<VideoCardProps> = ({ video, onDownload }) => {
 
   return (
     <div
-      className="card bg-base-100 shadow-xl hover:shadow-2xl transition-all duration-300"
+      className="bg-white border border-violet-100/80 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:shadow-violet-100/60 hover:-translate-y-1 transition-all duration-300"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <figure className="aspect-video relative">
+      <figure className="aspect-video relative overflow-hidden bg-violet-50">
         {isHovered ? (
           previewError ? (
-            <div className="w-full h-full flex items-center justify-center bg-gray-200">
-              <p className="text-red-500">Preview not available</p>
+            <div className="w-full h-full flex items-center justify-center bg-violet-50">
+              <p className="text-sm text-gray-500">Preview not available</p>
             </div>
           ) : (
             <video
@@ -186,52 +191,78 @@ const VideoCard: React.FC<VideoCardProps> = ({ video, onDownload }) => {
             className="w-full h-full object-cover"
           />
         )}
-        <div className="absolute bottom-2 right-2 bg-base-100 bg-opacity-70 px-2 py-1 rounded-lg text-sm flex items-center">
-          <Clock size={16} className="mr-1" />
+
+        <div className="absolute bottom-3 right-3 bg-gray-900/75 backdrop-blur-sm text-white px-3 py-1 rounded-lg text-xs font-medium flex items-center">
+          <Clock size={14} className="mr-1.5" />
           {formatDuration(Number(video.duration))}
         </div>
       </figure>
-      <div className="card-body p-4">
-        <h2 className="card-title text-lg font-bold">{video.title}</h2>
-        <p className="text-sm text-base-content opacity-70 mb-4">
-          {video.description}
+
+      <div className="p-5">
+        <h2 className="text-lg font-semibold text-gray-900 truncate">
+          {video.title}
+        </h2>
+
+        <p className="text-sm text-gray-500 mt-1 mb-3 line-clamp-2 min-h-10">
+          {video.description || "No description provided."}
         </p>
-        <p className="text-sm text-base-content opacity-70 mb-4">
-          Uploaded {dayjs(video.createdAt).fromNow()}
-        </p>
-        {isSignedIn && video.uploaderUsername && (
-          <p className="text-sm text-base-content opacity-70 mb-4">
-            Uploaded by @{video.uploaderUsername}
-          </p>
-        )}
-        <div className="grid grid-cols-2 gap-4 text-sm">
-          <div className="flex items-center">
-            <FileUp size={18} className="mr-2 text-primary" />
-            <div>
-              <div className="font-semibold">Original</div>
-              <div>{formatSize(Number(video.originalSize))}</div>
+
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-400 mb-4">
+          <span>{dayjs(video.createdAt).fromNow()}</span>
+
+          {isSignedIn && video.uploaderUsername && (
+            <>
+              <span>•</span>
+              <span className="text-violet-600 font-medium">
+                @{video.uploaderUsername}
+              </span>
+            </>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 border-t border-gray-100 pt-4">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="p-2 rounded-lg bg-violet-50 text-violet-600">
+              <FileUp size={17} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs text-gray-400">Original</p>
+              <p className="text-sm font-semibold text-gray-700 truncate">
+                {formatSize(Number(video.originalSize))}
+              </p>
             </div>
           </div>
-          <div className="flex items-center">
-            <FileDown size={18} className="mr-2 text-secondary" />
-            <div>
-              <div className="font-semibold">Compressed</div>
-              <div>{formatSize(Number(video.compressedSize))}</div>
+
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="p-2 rounded-lg bg-indigo-50 text-indigo-600">
+              <FileDown size={17} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs text-gray-400">Compressed</p>
+              <p className="text-sm font-semibold text-gray-700 truncate">
+                {formatSize(Number(video.compressedSize))}
+              </p>
             </div>
           </div>
         </div>
-        <div className="flex justify-between items-center mt-4">
-          <div className="text-sm font-semibold">
-            Compression:{" "}
-            <span className="text-accent">{compressionPercentage}%</span>
+
+        <div className="flex justify-between items-center mt-5 pt-4 border-t border-gray-100">
+          <div>
+            <p className="text-xs text-gray-400">Compression</p>
+            <p className="text-sm font-bold text-violet-600">
+              {compressionPercentage}%
+            </p>
           </div>
+
           <button
-            className="btn btn-primary btn-sm"
+            type="button"
+            className="flex items-center justify-center gap-2 bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition-colors duration-200"
             onClick={() =>
               onDownload(getFullVideoUrl(video.publicId), video.title)
             }
           >
             <Download size={16} />
+            Download
           </button>
         </div>
       </div>
