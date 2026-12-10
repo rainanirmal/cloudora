@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+  devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -15,6 +16,7 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  
 };
 
 export default nextConfig;
