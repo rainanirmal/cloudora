@@ -43,6 +43,18 @@ function Home() {
 
     if(loading){
         return <div>Loading...</div>
+        if (error) {
+        return (
+            <div className="container mx-auto p-4 text-center">
+                <h2 className="text-xl font-semibold text-error">
+                    Something went wrong!
+                </h2>
+                <p className="mt-2 text-base-content">
+                    {error}
+                </p>
+            </div>
+        )
+    }
     }
 
     return (

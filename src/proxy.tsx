@@ -17,13 +17,8 @@ export default clerkMiddleware(async (auth, req) => {
   // Public API routes
   const isPublicApiRoute = pathname === "/api/videos";
 
-  const isAccessingDashboard = pathname === "/home";
   const isApiRequest = pathname.startsWith("/api");
 
-  // Redirect authenticated users accessing public API routes
-  if (userId && isPublicApiRoute && !isAccessingDashboard) {
-    return NextResponse.redirect(new URL("/home", req.url));
-  }
 
   if (!userId) {
     // Redirect unauthenticated users from protected routes

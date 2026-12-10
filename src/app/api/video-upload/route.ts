@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import cloudinary from "@/src/lib/cloudinary";
-import { auth } from "@clerk/nextjs/server";
+import { auth, currentUser } from "@clerk/nextjs/server";
 import prisma from "@/src/lib/prisma";
 
 interface CloudinaryUploadResponse {
@@ -16,6 +16,11 @@ export async function POST(request: NextRequest) {
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  const clerkUser = await currentUser();
+
+  // console.log("Clerk username:", clerkUser?.username);
+  // console.log("Clerk user ID:", clerkUser?.id);
 
   try {
     const formData = await request.formData();
@@ -86,6 +91,8 @@ export async function POST(request: NextRequest) {
         originalSize,
         compressedSize: String(result.bytes),
         duration: String(result.duration ?? 0),
+        userId: userId,
+        uploaderUsername: clerkUser?.username,
       },
     });
 

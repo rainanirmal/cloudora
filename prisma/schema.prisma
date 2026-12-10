@@ -20,6 +20,8 @@ model Video {
   originalSize   String
   compressedSize String
   duration       String
+  userId         String?
+  uploaderUsername String?
   createdAt      DateTime @default(now()) // sets the default value to the current timestamp when a record is created
   updatedAt      DateTime @updatedAt // automatically updates the timestamp whenever a record is updated
 }
