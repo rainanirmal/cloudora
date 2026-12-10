@@ -37,7 +37,7 @@ export default function AppLayout({
     "Account";
 
   const handleSignOut = async () => {
-    await signOut({ redirectUrl: "/" });
+    await signOut({ redirectUrl: "/sign-in" });
   };
 
   return (
